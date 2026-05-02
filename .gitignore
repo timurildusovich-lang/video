@@ -1,0 +1,6 @@
+generated/
+__pycache__/
+*.pyc
+.venv/
+.env
+*.mp4

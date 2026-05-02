@@ -3,8 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Генератор видео через ИИ</title>
+    <title>Генератор видео</title>
     <style>
+        :root {
+            --bg: #0f1419;
+            --surface: #1a2332;
+            --border: #2d3a4d;
+            --text: #e7ecf3;
+            --muted: #8b9cb3;
+            --accent: #3d9aed;
+            --accent-dim: #2563a8;
+            --success: #34c759;
+            --danger: #ff6b6b;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -12,95 +24,139 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(61, 154, 237, 0.15), transparent),
+                radial-gradient(ellipse 60% 40% at 100% 50%, rgba(52, 199, 89, 0.06), transparent);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: 24px;
+            color: var(--text);
         }
 
         .container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            padding: 40px;
-            max-width: 600px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+            padding: 36px;
+            max-width: 560px;
             width: 100%;
         }
 
         h1 {
-            color: #333;
-            margin-bottom: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
             text-align: center;
-            font-size: 2em;
         }
 
         .subtitle {
-            color: #666;
+            color: var(--muted);
             text-align: center;
-            margin-bottom: 30px;
-            font-size: 0.9em;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 0.8rem;
+            text-align: center;
+            margin-bottom: 24px;
+            line-height: 1.4;
         }
 
         .form-group {
-            margin-bottom: 25px;
+            margin-bottom: 20px;
         }
 
         label {
             display: block;
             margin-bottom: 8px;
-            color: #333;
             font-weight: 600;
+            font-size: 0.875rem;
         }
 
         textarea {
             width: 100%;
-            padding: 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            font-size: 16px;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
             font-family: inherit;
             resize: vertical;
             min-height: 120px;
-            transition: border-color 0.3s;
+            background: #121a24;
+            color: var(--text);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        textarea::placeholder {
+            color: #5c6d82;
         }
 
         textarea:focus {
             outline: none;
-            border-color: #667eea;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(61, 154, 237, 0.2);
         }
 
-        button {
+        button.primary {
             width: 100%;
-            padding: 15px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+            padding: 14px 18px;
+            background: linear-gradient(180deg, var(--accent) 0%, var(--accent-dim) 100%);
+            color: #fff;
             border: none;
-            border-radius: 10px;
-            font-size: 18px;
+            border-radius: 12px;
+            font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
+            transition: transform 0.15s, filter 0.15s;
         }
 
-        button:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        button.primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            filter: brightness(1.08);
         }
 
-        button:disabled {
-            opacity: 0.6;
+        button.primary:disabled {
+            opacity: 0.55;
             cursor: not-allowed;
+        }
+
+        .task-id-row {
+            display: none;
+            margin-top: 16px;
+            padding: 10px 12px;
+            background: #121a24;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.75rem;
+            color: var(--muted);
+            word-break: break-all;
+        }
+
+        .task-id-row.visible {
+            display: block;
+        }
+
+        .task-id-row code {
+            color: var(--accent);
+            font-size: 0.72rem;
         }
 
         .progress-container {
             display: none;
-            margin-top: 30px;
+            margin-top: 24px;
             padding: 20px;
-            background: #f5f5f5;
-            border-radius: 10px;
+            background: #121a24;
+            border: 1px solid var(--border);
+            border-radius: 12px;
         }
 
         .progress-container.active {
@@ -108,32 +164,33 @@
         }
 
         .progress-info {
-            margin-bottom: 15px;
-            font-size: 16px;
-            color: #333;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
             text-align: center;
+            color: var(--text);
         }
 
         .progress-bar-container {
             width: 100%;
-            height: 30px;
-            background: #e0e0e0;
-            border-radius: 15px;
+            height: 10px;
+            background: #0f1419;
+            border-radius: 6px;
             overflow: hidden;
-            margin-bottom: 15px;
         }
 
         .progress-bar {
             height: 100%;
-            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(90deg, var(--accent), #5eb5ff);
             width: 0%;
-            transition: width 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: 600;
-            font-size: 14px;
+            transition: width 0.35s ease;
+            border-radius: 6px;
+        }
+
+        .progress-pct {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 0.8rem;
+            color: var(--muted);
         }
 
         .download-link {
@@ -147,28 +204,34 @@
         }
 
         .download-link a {
-            display: inline-block;
-            padding: 12px 30px;
-            background: #4caf50;
-            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 28px;
+            background: var(--success);
+            color: #0a1620;
             text-decoration: none;
-            border-radius: 8px;
+            border-radius: 10px;
             font-weight: 600;
-            transition: background 0.3s;
+            font-size: 0.95rem;
+            transition: filter 0.2s;
         }
 
         .download-link a:hover {
-            background: #45a049;
+            filter: brightness(1.1);
         }
 
         .error-message {
             display: none;
-            padding: 15px;
-            background: #ffebee;
-            color: #c62828;
-            border-radius: 8px;
+            padding: 14px 16px;
+            background: rgba(255, 107, 107, 0.12);
+            border: 1px solid rgba(255, 107, 107, 0.35);
+            color: #ffb4b4;
+            border-radius: 10px;
             margin-top: 20px;
             text-align: center;
+            font-size: 0.9rem;
         }
 
         .error-message.active {
@@ -178,81 +241,188 @@
 </head>
 <body>
     <div class="container">
-        <h1>🎬 Генератор видео через ИИ</h1>
-        <p class="subtitle">Создайте видео из текстового описания</p>
+        <h1>Генератор видео</h1>
+        <p class="subtitle">Опишите сцену — после генерации можно скачать MP4.</p>
+        <p class="hint">Генерация может занять несколько минут. Страницу можно обновить: задача сохраняется в этой вкладке.</p>
 
         <form id="videoForm">
             <div class="form-group">
-                <label for="prompt">Описание видео:</label>
-                <textarea id="prompt" name="prompt" placeholder="Например: Крупный план чашки горячего кофе на деревянном столе, утренний свет сквозь жалюзи, мягкая глубина резкости." required></textarea>
+                <label for="prompt">Описание видео</label>
+                <textarea id="prompt" name="prompt" placeholder="Например: крупный план чашки кофе на столе, утренний свет, мягкий боке." required></textarea>
             </div>
-            <button type="submit" id="submitBtn">Создать видео</button>
+            <button type="submit" class="primary" id="submitBtn">Создать видео</button>
         </form>
+
+        <div class="task-id-row" id="taskIdRow" aria-live="polite">
+            ID задачи: <code id="taskIdDisplay"></code>
+        </div>
 
         <div class="progress-container" id="progressContainer">
             <div class="progress-info" id="progressInfo">Ожидание...</div>
             <div class="progress-bar-container">
-                <div class="progress-bar" id="progressBar">0%</div>
+                <div class="progress-bar" id="progressBar"></div>
             </div>
+            <div class="progress-pct" id="progressPct">0%</div>
         </div>
 
         <div class="download-link" id="downloadLink">
-            <a href="#" id="downloadBtn" download onclick="handleDownload(event)">📥 Скачать видео</a>
+            <a href="#" id="downloadBtn" onclick="handleDownload(event)">Скачать видео</a>
         </div>
 
         <div class="error-message" id="errorMessage"></div>
     </div>
 
     <script>
+        const STORAGE_KEY = 'videoGenTaskId';
+
         const form = document.getElementById('videoForm');
         const submitBtn = document.getElementById('submitBtn');
         const progressContainer = document.getElementById('progressContainer');
         const progressInfo = document.getElementById('progressInfo');
         const progressBar = document.getElementById('progressBar');
+        const progressPct = document.getElementById('progressPct');
         const downloadLink = document.getElementById('downloadLink');
         const downloadBtn = document.getElementById('downloadBtn');
         const errorMessage = document.getElementById('errorMessage');
+        const taskIdRow = document.getElementById('taskIdRow');
+        const taskIdDisplay = document.getElementById('taskIdDisplay');
 
         let currentTaskId = null;
         let statusInterval = null;
 
+        function setStoredTaskId(id) {
+            if (id) sessionStorage.setItem(STORAGE_KEY, id);
+            else sessionStorage.removeItem(STORAGE_KEY);
+        }
+
+        function showTaskId(id) {
+            if (!id) {
+                taskIdRow.classList.remove('visible');
+                return;
+            }
+            taskIdDisplay.textContent = id;
+            taskIdRow.classList.add('visible');
+        }
+
+        function isTerminalFail(status) {
+            return status === 'failed' || status === 'error';
+        }
+
+        function isReadyForDownload(data) {
+            return data.status === 'completed' ||
+                (data.status === 'downloading' && (data.progress >= 95 || data.video_path));
+        }
+
+        function applyTaskState(data, fromPoll) {
+            updateProgress(data);
+            if (isReadyForDownload(data)) {
+                if (statusInterval) {
+                    clearInterval(statusInterval);
+                    statusInterval = null;
+                }
+                downloadBtn.href = '/download/' + currentTaskId;
+                downloadBtn.setAttribute('data-task-id', currentTaskId);
+                downloadLink.classList.add('active');
+                setStoredTaskId(currentTaskId);
+                resetForm();
+            } else if (isTerminalFail(data.status)) {
+                if (statusInterval) {
+                    clearInterval(statusInterval);
+                    statusInterval = null;
+                }
+                showError(data.message || 'Генерация не удалась');
+                setStoredTaskId(null);
+                showTaskId(null);
+                resetForm();
+            } else if (fromPoll && !statusInterval) {
+                startStatusPolling();
+            }
+        }
+
+        async function fetchStatusAndApply(taskId, startPollIfRunning) {
+            const response = await fetch('/status/' + taskId);
+            const data = await response.json();
+
+            if (!response.ok) {
+                setStoredTaskId(null);
+                showTaskId(null);
+                throw new Error(data.error || 'Задача не найдена');
+            }
+
+            currentTaskId = taskId;
+            showTaskId(taskId);
+            progressContainer.classList.add('active');
+            hideError();
+
+            const running = ['queued', 'started', 'in_progress'].includes(data.status) ||
+                (data.status === 'downloading' && !isReadyForDownload(data));
+
+            if (isReadyForDownload(data)) {
+                applyTaskState(data, true);
+            } else if (isTerminalFail(data.status)) {
+                applyTaskState(data, true);
+            } else if (running && startPollIfRunning) {
+                updateProgress(data);
+                startStatusPolling();
+            } else {
+                updateProgress(data);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const saved = sessionStorage.getItem(STORAGE_KEY);
+            if (!saved) return;
+            try {
+                await fetchStatusAndApply(saved, true);
+            } catch (e) {
+                showError(e.message);
+                resetForm();
+            }
+        });
+
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
-            
+
             const prompt = document.getElementById('prompt').value.trim();
             if (!prompt) {
-                showError('Пожалуйста, введите описание видео');
+                showError('Введите описание видео');
                 return;
             }
 
-            // Сброс состояния
             hideError();
             downloadLink.classList.remove('active');
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Генерация...';
+            submitBtn.textContent = 'Запуск…';
             progressContainer.classList.add('active');
             progressBar.style.width = '0%';
-            progressBar.textContent = '0%';
+            progressPct.textContent = '0%';
+
+            if (statusInterval) {
+                clearInterval(statusInterval);
+                statusInterval = null;
+            }
 
             try {
                 const response = await fetch('/generate', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ prompt: prompt })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt })
                 });
 
                 const data = await response.json();
-                
+
                 if (!response.ok) {
                     throw new Error(data.error || 'Ошибка при запуске генерации');
                 }
 
                 currentTaskId = data.task_id;
+                setStoredTaskId(currentTaskId);
+                showTaskId(currentTaskId);
                 startStatusPolling();
             } catch (error) {
                 showError(error.message);
+                setStoredTaskId(null);
+                showTaskId(null);
                 resetForm();
             }
         });
@@ -260,58 +430,46 @@
         function startStatusPolling() {
             if (statusInterval) {
                 clearInterval(statusInterval);
+                statusInterval = null;
             }
 
-            statusInterval = setInterval(async () => {
+            const tick = async () => {
                 try {
-                    const response = await fetch(`/status/${currentTaskId}`);
+                    const response = await fetch('/status/' + currentTaskId);
                     const data = await response.json();
 
                     if (!response.ok) {
-                        throw new Error(data.error || 'Ошибка при получении статуса');
+                        throw new Error(data.error || 'Ошибка статуса');
                     }
 
-                    updateProgress(data);
-
-                    // Разрешаем скачивание если статус completed или downloading (файл может быть уже готов)
-                    if (data.status === 'completed' || (data.status === 'downloading' && data.progress >= 95)) {
-                        clearInterval(statusInterval);
-                        downloadBtn.href = `/download/${currentTaskId}`;
-                        downloadBtn.setAttribute('data-task-id', currentTaskId); // Сохраняем task_id в атрибуте
-                        downloadLink.classList.add('active');
-                        if (data.status === 'completed') {
-                            resetForm();
-                        }
-                    } else if (data.status === 'failed' || data.status === 'error') {
-                        clearInterval(statusInterval);
-                        showError(data.message || 'Генерация не удалась');
-                        resetForm();
-                    }
+                    applyTaskState(data, false);
                 } catch (error) {
-                    clearInterval(statusInterval);
+                    if (statusInterval) {
+                        clearInterval(statusInterval);
+                        statusInterval = null;
+                    }
                     showError(error.message);
+                    setStoredTaskId(null);
+                    showTaskId(null);
                     resetForm();
                 }
-            }, 2000); // Проверяем статус каждые 2 секунды
+            };
+
+            tick();
+            statusInterval = setInterval(tick, 2000);
         }
 
         function updateProgress(data) {
             const progress = data.progress || 0;
-            const message = data.message || 'Обработка...';
-            
+            const message = data.message || 'Обработка…';
             progressInfo.textContent = message;
-            progressBar.style.width = `${progress}%`;
-            progressBar.textContent = `${progress.toFixed(1)}%`;
-            
-            // Логирование для отладки
-            console.log('Статус задачи:', data.status, 'Прогресс:', progress, 'Сообщение:', message);
+            progressBar.style.width = progress + '%';
+            progressPct.textContent = progress.toFixed(1) + '%';
         }
 
         function resetForm() {
             submitBtn.disabled = false;
             submitBtn.textContent = 'Создать видео';
-            // НЕ обнуляем currentTaskId, чтобы кнопка скачивания продолжала работать
-            // currentTaskId = null;
         }
 
         function showError(message) {
@@ -325,38 +483,37 @@
 
         async function handleDownload(event) {
             event.preventDefault();
-            
-            // Получаем task_id из атрибута кнопки или из переменной
-            const taskId = downloadBtn.getAttribute('data-task-id') || currentTaskId;
-            
+            const taskId = downloadBtn.getAttribute('data-task-id') || currentTaskId ||
+                sessionStorage.getItem(STORAGE_KEY);
+
             if (!taskId) {
                 showError('ID задачи не найден');
-                console.error('currentTaskId:', currentTaskId, 'data-task-id:', downloadBtn.getAttribute('data-task-id'));
                 return;
             }
 
             try {
-                // Проверяем статус перед скачиванием
-                const statusResponse = await fetch(`/status/${taskId}`);
+                const statusResponse = await fetch('/status/' + taskId);
                 const statusData = await statusResponse.json();
 
                 if (!statusResponse.ok) {
-                    throw new Error(statusData.error || 'Ошибка при получении статуса');
+                    throw new Error(statusData.error || 'Ошибка статуса');
                 }
 
-                if (statusData.status !== 'completed' && statusData.status !== 'downloading') {
-                    showError(`Видео ещё не готово. Статус: ${statusData.status}`);
+                if (!isReadyForDownload(statusData) && !isTerminalFail(statusData.status)) {
+                    showError('Видео ещё не готово: ' + statusData.status);
                     return;
                 }
 
-                // Если всё ок, переходим по ссылке
-                window.location.href = `/download/${taskId}`;
+                if (isTerminalFail(statusData.status)) {
+                    showError(statusData.message || 'Ошибка генерации');
+                    return;
+                }
+
+                window.location.href = '/download/' + taskId;
             } catch (error) {
-                console.error('Ошибка при скачивании:', error);
-                showError(`Ошибка при скачивании: ${error.message}`);
+                showError('Скачивание: ' + error.message);
             }
         }
     </script>
 </body>
 </html>
-
